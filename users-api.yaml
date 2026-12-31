@@ -1,0 +1,386 @@
+openapi: 3.0.3
+info:
+  title: User Management API
+  version: 1.0.0
+  description: API for creating, retrieving, updating, and deleting users.
+  contact:
+    name: API Support
+    email: support@example.com
+    url: https://api.example.com/support
+
+tags:
+  - name: Users
+    description: Operations for managing user accounts.
+
+servers:
+  - url: https://api.example.com/v1
+
+security:
+  - BearerAuth: []
+
+paths:
+  /users:
+    post:
+      summary: Create a new user
+      description: Registers a new user account. This endpoint is public and does not require authentication.
+      operationId: createUser
+      security: []
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+            example:
+              firstName: Jane
+              lastName: Doe
+              email: jane.doe@example.com
+              password: secureP@ss1
+      responses:
+        '201':
+          description: User created successfully.
+          headers:
+            Location:
+              description: URL of the newly created user.
+              schema:
+                type: string
+                format: uri
+              example: https://api.example.com/v1/users/a3bb189e-8bf9-3888-9912-ace4e6543002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: a3bb189e-8bf9-3888-9912-ace4e6543002
+                firstName: Jane
+                lastName: Doe
+                email: jane.doe@example.com
+                createdAt: '2024-06-01T12:00:00+00:00'
+        '409':
+          description: A user with the given email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+              example:
+                code: CONFLICT
+                message: A user with this email address already exists.
+                field: email
+        '422':
+          description: Validation failed for one or more fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                code: VALIDATION_ERROR
+                message: Request validation failed.
+                errors:
+                  - field: email
+                    message: Must be a valid email address.
+                  - field: password
+                    message: Must be between 8 and 16 characters.
+
+  /users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+
+    get:
+      summary: Get a user by ID
+      description: Returns the details of a single user identified by their UUID.
+      operationId: getUserById
+      tags:
+        - Users
+      responses:
+        '200':
+          description: User found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: a3bb189e-8bf9-3888-9912-ace4e6543002
+                firstName: Jane
+                lastName: Doe
+                email: jane.doe@example.com
+                createdAt: '2024-06-01T12:00:00+00:00'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update a user by ID
+      description: Updates one or more fields of an existing user identified by their UUID.
+      operationId: updateUserById
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+            example:
+              firstName: Janet
+              lastName: Doe
+              email: janet.doe@example.com
+      responses:
+        '200':
+          description: User updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: a3bb189e-8bf9-3888-9912-ace4e6543002
+                firstName: Janet
+                lastName: Doe
+                email: janet.doe@example.com
+                createdAt: '2024-06-01T12:00:00+00:00'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: A user with the given email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+              example:
+                code: CONFLICT
+                message: A user with this email address already exists.
+                field: email
+        '422':
+          description: Validation failed for one or more fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                code: VALIDATION_ERROR
+                message: Request validation failed.
+                errors:
+                  - field: firstName
+                    message: Must be between 1 and 100 characters.
+
+    delete:
+      summary: Delete a user by ID
+      description: Permanently removes a user account identified by their UUID.
+      operationId: deleteUserById
+      tags:
+        - Users
+      responses:
+        '204':
+          description: User deleted successfully. No content returned.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: The UUID of the user.
+      schema:
+        type: string
+        format: uuid
+      example: a3bb189e-8bf9-3888-9912-ace4e6543002
+
+  schemas:
+    User:
+      type: object
+      description: A user resource. The password is never included in any response.
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Server-generated unique identifier.
+          readOnly: true
+          example: a3bb189e-8bf9-3888-9912-ace4e6543002
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Jane
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Doe
+        email:
+          type: string
+          format: email
+          description: Unique email address.
+          example: jane.doe@example.com
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 date-time with timezone when the user was created.
+          readOnly: true
+          example: '2024-06-01T12:00:00+00:00'
+
+    CreateUserRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+        - password
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Jane
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Doe
+        email:
+          type: string
+          format: email
+          description: Must be a valid and unique email address.
+          example: jane.doe@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 16
+          description: Never returned in any response.
+          example: secureP@ss1
+
+    UpdateUserRequest:
+      type: object
+      description: At least one field must be provided.
+      minProperties: 1
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Janet
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Doe
+        email:
+          type: string
+          format: email
+          description: Must be a valid and unique email address.
+          example: janet.doe@example.com
+
+    ValidationError:
+      type: object
+      required:
+        - code
+        - message
+        - errors
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Request validation failed.
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - message
+            properties:
+              field:
+                type: string
+                description: The name of the field that failed validation.
+                example: email
+              message:
+                type: string
+                description: Human-readable description of the validation failure.
+                example: Must be a valid email address.
+
+    ConflictError:
+      type: object
+      required:
+        - code
+        - message
+        - field
+      properties:
+        code:
+          type: string
+          example: CONFLICT
+        message:
+          type: string
+          example: A user with this email address already exists.
+        field:
+          type: string
+          description: The field that caused the conflict.
+          example: email
+
+    UnauthorizedError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: UNAUTHORIZED
+        message:
+          type: string
+          example: A valid Bearer token is required.
+
+    NotFoundError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: NOT_FOUND
+        message:
+          type: string
+          example: User not found.
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthorizedError'
+          example:
+            code: UNAUTHORIZED
+            message: A valid Bearer token is required.
+
+    NotFound:
+      description: User not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundError'
+          example:
+            code: NOT_FOUND
+            message: User not found.
