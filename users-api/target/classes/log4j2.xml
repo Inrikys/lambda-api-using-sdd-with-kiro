@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Log4j2 configuration for AWS Lambda (Java 21).
+
+    Uses the AWS Lambda Log4j2 appender (LambdaAppender) which writes each log
+    event directly to the Lambda logging system (CloudWatch Logs) without an
+    extra newline, and supports structured JSON output through the JsonTemplateLayout.
+
+    Root logger is set to INFO so that:
+      - Handler request-start and response-status lines are captured.
+      - AWS SDK and Cognito SDK verbose DEBUG output is suppressed.
+    com.example.usersapi is explicitly set to INFO for clarity.
+
+    Passwords are never passed to any logger — see handler Javadoc.
+-->
+<Configuration status="WARN">
+
+    <Appenders>
+        <!--
+            LambdaAppender (from aws-lambda-java-log4j2) flushes each event to
+            the Lambda logging facility. The JsonTemplateLayout produces one JSON
+            object per log event, which CloudWatch Logs Insights can query directly.
+        -->
+        <Lambda name="Lambda">
+            <JsonTemplateLayout eventTemplateUri="classpath:LambdaJsonLayout.json"/>
+        </Lambda>
+    </Appenders>
+
+    <Loggers>
+        <!-- Suppress verbose SDK and framework chatter -->
+        <Logger name="software.amazon.awssdk" level="WARN" additivity="false">
+            <AppenderRef ref="Lambda"/>
+        </Logger>
+        <Logger name="com.amazonaws" level="WARN" additivity="false">
+            <AppenderRef ref="Lambda"/>
+        </Logger>
+
+        <!-- Application loggers at INFO -->
+        <Logger name="com.example.usersapi" level="INFO" additivity="false">
+            <AppenderRef ref="Lambda"/>
+        </Logger>
+
+        <!-- Root logger — catch anything not matched above -->
+        <Root level="INFO">
+            <AppenderRef ref="Lambda"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

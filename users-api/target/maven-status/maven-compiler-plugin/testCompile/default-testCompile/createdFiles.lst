@@ -1,0 +1,17 @@
+com\example\usersapi\handler\CreateUserHandlerTest$ConflictScenario.class
+com\example\usersapi\repository\CognitoUserRepositoryTest$CreateUser.class
+com\example\usersapi\service\UserServiceImplTest$CreateUserTests.class
+com\example\usersapi\service\UserServiceImplTest$DeleteUserTests.class
+com\example\usersapi\service\UserServiceImplTest$UpdateUserTests.class
+com\example\usersapi\handler\CreateUserHandlerTest.class
+com\example\usersapi\validator\UserRequestValidatorTest.class
+com\example\usersapi\service\UserServiceImplTest$GetUserByIdTests.class
+com\example\usersapi\handler\CreateUserHandlerTest$ValidationErrorForMissingFields.class
+com\example\usersapi\handler\CreateUserHandlerTest$SuccessfulCreation.class
+com\example\usersapi\service\UserServiceImplTest.class
+com\example\usersapi\repository\CognitoUserRepositoryTest.class
+com\example\usersapi\repository\CognitoUserRepositoryTest$FindByEmail.class
+com\example\usersapi\repository\CognitoUserRepositoryTest$DeleteUser.class
+com\example\usersapi\repository\CognitoUserRepositoryTest$FindById.class
+com\example\usersapi\handler\CreateUserHandlerTest$ValidationErrorForInvalidJson.class
+com\example\usersapi\repository\CognitoUserRepositoryTest$UpdateUser.class
